@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'pages/login_page.dart';
 import 'pages/dashboard_page.dart';
 import 'pages/profile_page.dart';
+import 'pages/users_page.dart';
 import 'providers/auth_provider.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -30,6 +31,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfilePage(),
+      ),
+      GoRoute(
+        path: '/users',
+        builder: (context, state) => const UsersPage(),
       ),
     ],
   );

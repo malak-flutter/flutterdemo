@@ -12,6 +12,10 @@ class DashboardPage extends StatelessWidget {
         title: const Text('Mon Dashboard'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.people),
+            onPressed: () => context.go('/users'),
+          ),
+          IconButton(
             icon: const Icon(Icons.person),
             onPressed: () => context.go('/profile'),
           ),
