@@ -1,11 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../services/token_storage.dart';
 
 class AuthNotifier extends Notifier<bool> {
-  @override
-  bool build() => false; // false = mouch connecté
+  final _storage = TokenStorage();
 
-  void login() => state = true;
-  void logout() => state = false;
+  @override
+  bool build() => false;
+
+  void login() {
+    state = true;
+  }
+
+  // CORRECTIF 4 : on efface les tokens à la déconnexion
+  Future<void> logout() async {
+    await _storage.clear();
+    state = false;
+  }
 }
 
 final authProvider = NotifierProvider<AuthNotifier, bool>(AuthNotifier.new);

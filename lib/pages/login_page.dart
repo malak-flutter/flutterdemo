@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
+import '../services/fake_auth_api.dart';
+import '../services/token_storage.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -12,14 +14,10 @@ class LoginPage extends ConsumerStatefulWidget {
 class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _api = FakeAuthApi();
+  final _storage = TokenStorage();
   bool _loading = false;
   String? _error;
-
-  // Simulation d'un appel serveur (2 secondes)
-  Future<bool> _fakeLogin(String email, String password) async {
-    await Future.delayed(const Duration(seconds: 2));
-    return email == 'malak@test.com' && password == '1234';
-  }
 
   Future<void> _onLogin() async {
     setState(() {
@@ -27,15 +25,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _error = null;
     });
 
-    final ok = await _fakeLogin(
+    final tokens = await _api.login(
       _emailController.text.trim(),
       _passwordController.text,
     );
 
     if (!mounted) return;
 
-    if (ok) {
-      // le redirect de GoRouter nous envoie vers /dashboard
+    if (tokens != null) {
+      await _storage.save(tokens.accessToken, tokens.refreshToken);
+      // CORRECTIF 2 : ne jamais afficher un token dans les logs
       ref.read(authProvider.notifier).login();
     } else {
       setState(() {
