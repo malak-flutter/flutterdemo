@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutterdemo/pages/login_page.dart';
 
-import 'package:flutterdemo/main.dart';
+Widget buildTestApp() {
+  return const ProviderScope(
+    child: MaterialApp(home: LoginPage()),
+  );
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('La page de connexion affiche les champs et le bouton',
+          (WidgetTester tester) async {
+        await tester.pumpWidget(buildTestApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+        expect(find.text('Connexion'), findsOneWidget);
+        expect(find.byType(TextField), findsNWidgets(2));
+        expect(find.text('Se connecter'), findsOneWidget);
+      });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Un mauvais mot de passe affiche un message d\'erreur',
+          (WidgetTester tester) async {
+        await tester.pumpWidget(buildTestApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+        await tester.enterText(find.byType(TextField).first, 'malak@test.com');
+        await tester.enterText(find.byType(TextField).last, '0000');
+        await tester.tap(find.text('Se connecter'));
+        await tester.pump();
+
+        // Pendant l'attente du "serveur" : le spinner est visible
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+        // On avance le temps de 3 secondes (le faux serveur répond après 2 s)
+        await tester.pump(const Duration(seconds: 3));
+
+        expect(find.text('Email ou mot de passe incorrect'), findsOneWidget);
+      });
 }

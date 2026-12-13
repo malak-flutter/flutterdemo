@@ -1,0 +1,47 @@
+name: Flutter CI
+
+# Se déclenche à chaque push et pull request sur main
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupérer le code du dépôt
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Installer Flutter
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 3. Télécharger les dépendances
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 4. Analyse statique du code (seules les erreurs bloquent)
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      # 5. Lancer les tests unitaires et de widgets
+      - name: Run tests
+        run: flutter test
+
+      # 6. Construire la version release web
+      - name: Build web
+        run: flutter build web --release
+
+      # 7. Garder le résultat du build téléchargeable
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
